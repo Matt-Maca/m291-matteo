@@ -36,32 +36,72 @@
           autocomplete="off"
         />
       </form>
-      <button class="btn-ajouter" id="ouvrir-ajout" type="button">
-        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
-        <span>Ajouter<span class="cache"> un joueur</span></span>
+      <button class="btn-filtre" id="ouvrir-filtres" type="button" aria-haspopup="dialog">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10" /><path d="M18 7h2" /><circle cx="16" cy="7" r="2" /><path d="M4 17h2" /><path d="M10 17h10" /><circle cx="8" cy="17" r="2" /></svg>
+        <span>Filtres</span>
+        <span class="badge-filtre" id="badge-filtres" hidden></span>
       </button>
     </nav>
     <main class="ecran">
       <h2 class="etiquette">Populaires cette semaine</h2>
       <p id="etat" role="status"></p>
       <ol class="classement" id="liste"></ol>
-      <p class="vide" id="aucun" hidden>Aucun joueur ne correspond à votre recherche.</p>
+      <p class="vide" id="aucun" hidden>Aucun joueur ne correspond à votre recherche ou à vos filtres.</p>
     </main>
-    <dialog class="fenetre" id="fenetre-ajout" aria-labelledby="titre-ajout">
-      <form id="proposer" novalidate>
-        <h2 class="titre-fenetre" id="titre-ajout">Ajouter un joueur</h2>
-        <label for="champ-nom">Nom du joueur</label>
-        <input type="text" id="champ-nom" name="nom" autocomplete="off" />
-        <label for="champ-pays">Pays</label>
-        <input type="text" id="champ-pays" name="pays" autocomplete="off" />
-        <p id="erreurs" aria-live="polite"></p>
-        <div class="actions-fenetre">
-          <button class="btn-secondaire" id="annuler-ajout" type="button">Annuler</button>
-          <button class="cta" type="submit">Ajouter</button>
+        <dialog class="fenetre" id="fenetre-filtres" aria-labelledby="titre-filtres">
+      <form id="filtres">
+        <h2 class="titre-fenetre" id="titre-filtres">Filtres</h2>
+        <label for="f-circuit">Circuit</label>
+        <select id="f-circuit" name="circuit">
+          <option value="">Tous</option>
+          <option value="atp">Hommes (ATP)</option>
+          <option value="wta">Femmes (WTA)</option>
+        </select>
+        <label for="f-main">Main</label>
+        <select id="f-main" name="main">
+          <option value="">Toutes</option>
+          <option value="droitier">Droitier / Droitière</option>
+          <option value="gaucher">Gaucher / Gauchère</option>
+        </select>
+        <label for="f-pays">Nationalité</label>
+        <select id="f-pays" name="pays"><option value="">Toutes</option></select>
+        <label for="f-surface">Surface fétiche</label>
+        <select id="f-surface" name="surface">
+          <option value="">Toutes</option>
+          <option value="Dur">Dur</option>
+          <option value="Terre battue">Terre battue</option>
+          <option value="Gazon">Gazon</option>
+        </select>
+        <label for="f-statut">Statut</label>
+        <select id="f-statut" name="statut">
+          <option value="">Tous</option>
+          <option value="classe">Classés</option>
+          <option value="legende">Légendes (hors classement)</option>
+        </select>
+        <label for="f-titres">Titres en carrière</label>
+        <select id="f-titres" name="titres">
+          <option value="0">Peu importe</option>
+          <option value="5">5 et plus</option>
+          <option value="10">10 et plus</option>
+          <option value="25">25 et plus</option>
+          <option value="50">50 et plus</option>
+        </select>
+        <label for="f-tri">Trier par</label>
+        <select id="f-tri" name="tri">
+          <option value="popularite">Popularité</option>
+          <option value="classement">Classement mondial</option>
+          <option value="titres">Nombre de titres</option>
+          <option value="victoires">% de victoires</option>
+          <option value="age">Âge (du plus jeune)</option>
+          <option value="nom">Nom (A–Z)</option>
+        </select>
+        <div class="actions-fenetre actions-filtres">
+          <button class="btn-secondaire" id="reset-filtres" type="button">Réinitialiser</button>
+          <button class="cta" id="fermer-filtres" type="button">Voir les joueurs</button>
         </div>
       </form>
     </dialog>
-    <footer class="pied"><p>© 2026 — Votre prénom</p></footer>
+    <footer class="pied"><p>TennisPedia</p></footer>
     <nav class="onglets" id="onglets" aria-label="Navigation principale"></nav>
   </body>
 </html>

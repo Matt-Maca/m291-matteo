@@ -945,3 +945,84 @@ ol {
     animation: none !important;
   }
 }
+/* Bouton "Ajouter" dans l'en-tête de la page favoris */
+.entete .btn-ajouter {
+  margin-left: auto;
+  padding: 10px 14px;
+  text-decoration: none;
+}
+
+/* ---------- Bouton et fenêtre « Filtres » ---------- */
+.btn-filtre {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-filtre:active {
+  transform: scale(0.96);
+}
+
+.btn-filtre--actif {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.badge-filtre {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-body, inherit);
+  font-size: 0.75rem;
+  line-height: 20px;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.badge-filtre[hidden] {
+  display: none;
+}
+
+#fenetre-filtres {
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.fenetre select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 40px 12px var(--space-3);
+  background: var(--color-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c97a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fenetre select:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(212, 236, 60, 0.25);
+}
+
+.actions-filtres {
+  margin-top: var(--space-4);
+}

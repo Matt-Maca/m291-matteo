@@ -112,9 +112,8 @@ function creerCarte(joueur, position) {
   const ligne = el("li", "ligne");
   ligne.append(el("span", "rang", position));
 
-  // une proposition n'est pas dans data.json : pas de page de profil à ouvrir
-  const lien = el(joueur.propose ? "div" : "a", "lien");
-  if (!joueur.propose) lien.href = "joueur.html?id=" + encodeURIComponent(joueur.id);
+  const lien = el("a", "lien");
+  lien.href = "joueur.html?id=" + encodeURIComponent(joueur.id);
   const avatar = el("span", "avatar avatar--" + joueur.teinte, joueur.initiales);
   const bloc = el("div", "grow");
   bloc.append(el("h3", "", joueur.nom), el("p", "commune", joueur.pays));
@@ -135,20 +134,52 @@ function creerCarte(joueur, position) {
   return ligne;
 }
 
+const FILTRES_PAR_DEFAUT = {
+  circuit: "", main: "", pays: "", surface: "", statut: "", titres: "0", tri: "popularite",
+};
+const filtres = { ...FILTRES_PAR_DEFAUT };
+
+const titresDe = (j) => Number(j.carriere.titres) || 0;
+
+function passeFiltres(j) {
+  if (filtres.circuit && (j.feminin ? "wta" : "atp") !== filtres.circuit) return false;
+  if (filtres.main && (/^gauch/i.test(j.main) ? "gaucher" : "droitier") !== filtres.main) return false;
+  if (filtres.pays && j.pays !== filtres.pays) return false;
+  if (filtres.surface && j.surface !== filtres.surface) return false;
+  if (filtres.statut && (j.rang > 0 ? "classe" : "legende") !== filtres.statut) return false;
+  if (titresDe(j) < Number(filtres.titres)) return false;
+  return true;
+}
+
+const COMPARATEURS = {
+  classement: (a, b) => (a.rang || 9999) - (b.rang || 9999),
+  titres: (a, b) => titresDe(b) - titresDe(a),
+  victoires: (a, b) => (b.victoiresPct || 0) - (a.victoiresPct || 0),
+  age: (a, b) => a.age - b.age,
+  nom: (a, b) => a.nom.localeCompare(b.nom, "fr"),
+};
+
 function afficherListe() {
   const terme = champRecherche ? normaliser(champRecherche.value.trim()) : "";
   const seulementFavoris = page === "favoris";
-  const visibles = tousLesJoueurs.filter((j) => {
+  let visibles = tousLesJoueurs.filter((j) => {
     const correspond = normaliser(j.nom + " " + j.pays).includes(terme);
-    return correspond && (!seulementFavoris || favoris.has(j.id));
+    return correspond && (!seulementFavoris || favoris.has(j.id)) && passeFiltres(j);
   });
 
-  conteneur.replaceChildren(...visibles.map((j) => creerCarte(j, tousLesJoueurs.indexOf(j) + 1)));
+  // sans tri choisi, on garde le numéro de popularité d'origine
+  const trie = COMPARATEURS[filtres.tri];
+  if (trie) visibles.sort(trie);
+
+  conteneur.replaceChildren(
+    ...visibles.map((j, i) => creerCarte(j, trie ? i + 1 : tousLesJoueurs.indexOf(j) + 1))
+  );
   zoneAucun.hidden = visibles.length > 0;
   if (page === "accueil") {
-    zoneAucun.textContent = "Aucun joueur ne correspond à votre recherche.";
+    zoneAucun.textContent = "Aucun joueur ne correspond à votre recherche ou à vos filtres.";
   }
   zoneEtat.textContent = visibles.length + (visibles.length > 1 ? " joueurs" : " joueur");
+  majBoutonFiltres(visibles.length);
 }
 
 /* ---------- Profil ---------- */
@@ -222,6 +253,19 @@ function afficherProfil(joueur) {
     creerStat(["M3 17l6-6 4 4 8-8"], c.meilleurRang, "Meilleur rang", true)
   );
   sections.push(el("h2", "etiquette", "Carrière"), carriere);
+
+  if (joueur.surface) {
+    const stats = el("dl");
+    for (const [libelle, valeur] of [
+      ["Surface fétiche", joueur.surface],
+      ["Victoires en carrière", joueur.victoiresPct + " %"],
+    ]) {
+      const ligne = el("div", "detail");
+      ligne.append(el("dt", "", libelle), el("dd", "", valeur));
+      stats.append(ligne);
+    }
+    sections.push(el("h2", "etiquette", "Statistiques"), stats);
+  }
 
   sections.push(el("h2", "etiquette", "Palmarès"));
   if (joueur.trophees.length === 0) {
@@ -361,71 +405,58 @@ fetch("data.json")
     console.error(erreur);
     afficherErreur("Impossible de charger les données. Réessayez plus tard.");
   });
-/* ---------- Ajouter un joueur (accueil) ---------- */
 
-const TEINTES = ["rouge", "violet", "orange", "bleu", "ardoise"];
-const formulaireProposer = document.getElementById("proposer");
-const fenetreAjout = document.getElementById("fenetre-ajout");
-const boutonAjouter = document.getElementById("ouvrir-ajout");
+/* ---------- Filtres (accueil) ---------- */
 
-function initialesDe(nom) {
-  return nom
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((mot) => mot[0])
-    .join("")
-    .toUpperCase();
+const fenetreFiltres = document.getElementById("fenetre-filtres");
+const formulaireFiltres = document.getElementById("filtres");
+const boutonFiltres = document.getElementById("ouvrir-filtres");
+const badgeFiltres = document.getElementById("badge-filtres");
+const boutonVoir = document.getElementById("fermer-filtres");
+
+function nombreFiltresActifs() {
+  return Object.keys(FILTRES_PAR_DEFAUT).filter((k) => filtres[k] !== FILTRES_PAR_DEFAUT[k]).length;
 }
 
-if (formulaireProposer) {
-  boutonAjouter.addEventListener("click", () => {
-    document.getElementById("erreurs").textContent = "";
-    fenetreAjout.showModal();
+function majBoutonFiltres(nombre) {
+  if (!boutonFiltres) return;
+  const actifs = nombreFiltresActifs();
+  badgeFiltres.hidden = actifs === 0;
+  badgeFiltres.textContent = actifs;
+  boutonFiltres.classList.toggle("btn-filtre--actif", actifs > 0);
+  boutonVoir.textContent = "Voir " + nombre + (nombre > 1 ? " joueurs" : " joueur");
+}
+
+function remplirPays() {
+  const select = document.getElementById("f-pays");
+  const pays = [...new Set(tousLesJoueurs.map((j) => j.pays))].sort((a, b) => a.localeCompare(b, "fr"));
+  for (const p of pays) {
+    const option = document.createElement("option");
+    option.value = p;
+    option.textContent = p;
+    select.append(option);
+  }
+}
+
+if (formulaireFiltres) {
+  boutonFiltres.addEventListener("click", () => {
+    if (document.getElementById("f-pays").options.length === 1 && tousLesJoueurs.length) remplirPays();
+    fenetreFiltres.showModal();
   });
-  document.getElementById("annuler-ajout").addEventListener("click", () => fenetreAjout.close());
-  // un clic sur le fond sombre ferme aussi la fenêtre
-  fenetreAjout.addEventListener("click", (e) => {
-    if (e.target === fenetreAjout) fenetreAjout.close();
+  boutonVoir.addEventListener("click", () => fenetreFiltres.close());
+  fenetreFiltres.addEventListener("click", (e) => {
+    if (e.target === fenetreFiltres) fenetreFiltres.close();
+  });
+  formulaireFiltres.addEventListener("submit", (e) => e.preventDefault());
+
+  formulaireFiltres.addEventListener("change", (e) => {
+    filtres[e.target.name] = e.target.value;
+    if (tousLesJoueurs.length) afficherListe();
   });
 
-  formulaireProposer.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const donnees = new FormData(formulaireProposer);
-    const nom = donnees.get("nom").trim();
-    const pays = donnees.get("pays").trim();
-
-    const erreurs = [];
-    if (nom.length < 2) {
-      erreurs.push("Le nom doit avoir au moins 2 caractères.");
-    }
-    if (pays === "") {
-      erreurs.push("Indiquez le pays.");
-    }
-    if (!donneesChargees) {
-      erreurs.push("La liste n'est pas encore chargée, réessayez dans un instant.");
-    }
-
-    const zoneErreurs = document.getElementById("erreurs");
-    if (erreurs.length > 0) {
-      zoneErreurs.textContent = "Erreur : " + erreurs.join(" ");
-      if (nom.length < 2) document.getElementById("champ-nom").focus();
-      return;
-    }
-    zoneErreurs.textContent = "";
-
-    tousLesJoueurs.unshift({
-      id: "propose-" + Date.now(),
-      nom: nom,
-      initiales: initialesDe(nom),
-      teinte: TEINTES[tousLesJoueurs.length % TEINTES.length],
-      pays: pays,
-      propose: true
-    });
-
-    if (champRecherche) champRecherche.value = "";
-    afficherListe();
-    formulaireProposer.reset();
-    fenetreAjout.close();
+  document.getElementById("reset-filtres").addEventListener("click", () => {
+    Object.assign(filtres, FILTRES_PAR_DEFAUT);
+    formulaireFiltres.reset();
+    if (tousLesJoueurs.length) afficherListe();
   });
 }

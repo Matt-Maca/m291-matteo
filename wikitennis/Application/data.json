@@ -63,7 +63,9 @@
         "infos": "Pékin · demi-finale · 30 sept. · Dur",
         "score": "6-4, 7-6(4)"
       }
-    ]
+    ],
+    "surface": "Terre battue",
+    "victoiresPct": 82
   },
   {
     "id": "zverev",
@@ -131,7 +133,9 @@
         "infos": "Shanghai · 2e tour · 7 oct. · Dur",
         "score": "6-4, 7-6(4)"
       }
-    ]
+    ],
+    "surface": "Terre battue",
+    "victoiresPct": 71
   },
   {
     "id": "sinner",
@@ -201,7 +205,9 @@
         "infos": "Wimbledon · 3e tour · 4 juil. · Gazon",
         "score": "6-3, 6-4, 6-4"
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 84
   },
   {
     "id": "shelton",
@@ -256,7 +262,9 @@
         "infos": "US Open · demi-finale · 11 sept. · Dur",
         "score": "6-4, 6-7(3), 7-6(5), 6-3"
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 66
   },
   {
     "id": "medvedev",
@@ -319,7 +327,9 @@
         "infos": "Pékin · quart de finale · 29 sept. · Dur",
         "score": "6-4, 3-6, 6-4"
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 72
   },
   {
     "id": "cobolli",
@@ -378,7 +388,9 @@
         "infos": "Pékin · huitième de finale · 28 sept. · Dur",
         "score": "6-4, 7-5"
       }
-    ]
+    ],
+    "surface": "Terre battue",
+    "victoiresPct": 62
   },
   {
     "id": "auger",
@@ -437,7 +449,9 @@
         "infos": "Shanghai · 2e tour · 3 oct. · Dur",
         "score": "6-4, 6-4"
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 64
   },
   {
     "id": "fils",
@@ -493,7 +507,9 @@
         "infos": "US Open · 2e tour · 3 sept. · Dur",
         "score": "7-6(5), 6-4, 6-2"
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 62
   },
   {
     "id": "tiafoe",
@@ -553,7 +569,9 @@
         "infos": "US Open · quart de finale · 9 sept. · Dur",
         "score": "7-6(4), 6-3, 6-4"
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 58
   },
   {
     "id": "deminaur",
@@ -617,7 +635,9 @@
         "infos": "Pékin · quart de finale · 29 sept. · Dur",
         "score": "6-7(4), 3-6"
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 63
   },
   {
     "id": "federer",
@@ -674,7 +694,9 @@
         "infos": "Wimbledon · huitième de finale · 5 juil. 2021 · Gazon",
         "score": "7-5, 6-4, 6-2"
       }
-    ]
+    ],
+    "surface": "Gazon",
+    "victoiresPct": 82
   },
   {
     "id": "nadal",
@@ -731,7 +753,9 @@
         "infos": "Roland-Garros · 1er tour · 27 mai 2024 · Terre battue",
         "score": "3-6, 6-7(5), 3-6"
       }
-    ]
+    ],
+    "surface": "Terre battue",
+    "victoiresPct": 83
   },
   {
     "id": "djokovic",
@@ -789,7 +813,9 @@
         "infos": "Wimbledon · demi-finale · 10 juil. · Gazon",
         "score": "3-6, 6-7(5), 4-6"
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 83
   },
   {
     "id": "wawrinka",
@@ -833,7 +859,9 @@
         "infos": "Shanghai · 2e tour · 3 oct. · Dur",
         "score": "3-6, 4-6"
       }
-    ]
+    ],
+    "surface": "Terre battue",
+    "victoiresPct": 64
   },
   {
     "id": "sampras",
@@ -881,7 +909,9 @@
         "infos": "US Open · finale · 8 sept. 2002 · Dur",
         "score": "6-3, 6-4, 5-7, 6-4"
       }
-    ]
+    ],
+    "surface": "Gazon",
+    "victoiresPct": 77
   },
   {
     "id": "borg",
@@ -919,7 +949,9 @@
         "infos": "US Open · finale · 13 sept. 1981 · Dur",
         "score": "6-4, 2-6, 4-6, 3-6"
       }
-    ]
+    ],
+    "surface": "Terre battue",
+    "victoiresPct": 83
   },
   {
     "id": "laver",
@@ -960,7 +992,9 @@
         "nombre": 2
       }
     ],
-    "derniersMatchs": []
+    "derniersMatchs": [],
+    "surface": "Gazon",
+    "victoiresPct": 80
   },
   {
     "id": "monfils",
@@ -1011,7 +1045,9 @@
         "score": "6-3, 6-4",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 64
   },
   {
     "id": "goffin",
@@ -1066,7 +1102,9 @@
         "score": "6-2, 6-3",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 60
   },
   {
     "id": "thiem",
@@ -1121,7 +1159,9 @@
         "score": "6-3, 6-2",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Terre battue",
+    "victoiresPct": 65
   },
   {
     "id": "rybakina",
@@ -1176,7 +1216,9 @@
         "score": "7-5, 6-3",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Gazon",
+    "victoiresPct": 72
   },
   {
     "id": "sabalenka",
@@ -1229,7 +1271,9 @@
         "score": "6-4, 6-4",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 71
   },
   {
     "id": "andreeva",
@@ -1280,7 +1324,9 @@
         "score": "6-4, 6-2",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 66
   },
   {
     "id": "pegula",
@@ -1328,7 +1374,9 @@
         "score": "6-7(4), 4-6",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 64
   },
   {
     "id": "gauff",
@@ -1383,7 +1431,9 @@
         "score": "7-6(2), 6-3",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 67
   },
   {
     "id": "svitolina",
@@ -1435,7 +1485,9 @@
         "score": "4-6, 6-3, 2-6",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 66
   },
   {
     "id": "muchova",
@@ -1482,7 +1534,9 @@
         "score": "7-5, 6-2",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 62
   },
   {
     "id": "swiatek",
@@ -1542,7 +1596,9 @@
         "score": "6-3, 6-3",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Terre battue",
+    "victoiresPct": 81
   },
   {
     "id": "noskova",
@@ -1584,7 +1640,9 @@
         "score": "3-6, 4-6",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 56
   },
   {
     "id": "kostyuk",
@@ -1626,7 +1684,9 @@
         "score": "6-3, 7-5",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Terre battue",
+    "victoiresPct": 60
   },
   {
     "id": "navarro",
@@ -1668,7 +1728,9 @@
         "score": "4-6, 6-7(4)",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 58
   },
   {
     "id": "osaka",
@@ -1721,7 +1783,9 @@
         "score": "6-4, 3-6, 6-3",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 68
   },
   {
     "id": "belinda",
@@ -1754,7 +1818,9 @@
         "score": "6-4, 7-5",
         "matchId": "m1"
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 62
   },
   {
     "id": "teichmann",
@@ -1801,7 +1867,9 @@
         "score": "7-6(4), 6-3",
         "exemple": true
       }
-    ]
+    ],
+    "surface": "Terre battue",
+    "victoiresPct": 55
   },
   {
     "id": "venus",
@@ -1836,7 +1904,9 @@
         "detail": "Médaille d'or en simple"
       }
     ],
-    "derniersMatchs": []
+    "derniersMatchs": [],
+    "surface": "Gazon",
+    "victoiresPct": 74
   },
   {
     "id": "serena",
@@ -1888,7 +1958,9 @@
         "infos": "US Open · 3e tour · 2 sept. 2022 · Dur",
         "score": "5-7, 7-6(4), 1-6"
       }
-    ]
+    ],
+    "surface": "Dur",
+    "victoiresPct": 85
   },
   {
     "id": "king",
@@ -1927,6 +1999,8 @@
         "nombre": 4
       }
     ],
-    "derniersMatchs": []
+    "derniersMatchs": [],
+    "surface": "Gazon",
+    "victoiresPct": 78
   }
 ]
