@@ -99,8 +99,20 @@ function creerOnglet(libelle, href, actif, chemins) {
   return a;
 }
 
+function creerMarque() {
+  // logo affiché dans la barre latérale (ordinateur) ; masqué sur téléphone
+  const a = el("a", "marque");
+  a.href = "index.html";
+  a.setAttribute("aria-label", "Tennispedia, accueil");
+  const texte = el("span", "marque-texte", "Tennis");
+  texte.append(el("span", "", "pedia"));
+  a.append(el("span", "point"), texte);
+  return a;
+}
+
 function afficherOnglets() {
   navOnglets.replaceChildren(
+    creerMarque(),
     creerOnglet("Accueil", "index.html", page === "accueil", ["M3 11l9-8 9 8", "M5 10v10h14V10"]),
     creerOnglet("Favoris", "favori.html", page === "favoris", [CHEMIN_COEUR])
   );
@@ -244,6 +256,8 @@ function afficherProfil(joueur) {
   sections.push(zoneCta);
 
   sections.push(el("h2", "etiquette", "À propos"), el("p", "bref", joueur.resume));
+  // tout ce qui précède va dans la colonne de gauche (version ordinateur)
+  const finColonneGauche = sections.length;
 
   const c = joueur.carriere;
   const carriere = el("div", "carriere");
@@ -302,7 +316,15 @@ function afficherProfil(joueur) {
     sections.push(matchs);
   }
 
-  contenu.replaceChildren(...sections);
+  // Deux colonnes sur ordinateur ; sur téléphone elles disparaissent (display: contents)
+  const gauche = el("div", "profil-col profil-col--gauche");
+  gauche.append(...sections.slice(0, finColonneGauche));
+  const droite = el("div", "profil-col");
+  droite.append(...sections.slice(finColonneGauche));
+  const profil = el("div", "profil");
+  profil.append(gauche, droite);
+
+  contenu.replaceChildren(profil);
   zoneEtat.textContent = "";
 }
 
@@ -373,6 +395,8 @@ fetch("data.json")
   .then((donnees) => {
     tousLesJoueurs = donnees;
     donneesChargees = true;
+    // sur ordinateur les filtres sont toujours visibles : on remplit les pays tout de suite
+    if (document.getElementById("f-pays")) remplirPays();
 
     if (page === "accueil" || page === "favoris") {
       if (tousLesJoueurs.length === 0) {
@@ -438,6 +462,181 @@ function remplirPays() {
   }
 }
 
+/* ---------- Listes déroulantes des filtres (aux couleurs du site) ----------
+   Le <select> natif reste dans la page (caché) : c'est lui qui garde la valeur,
+   donc le reste du code (change, reset) n'a pas à changer. */
+
+const fermeursListes = new Set();
+let listeOuverte = false;
+
+function fermerListes() {
+  fermeursListes.forEach((fermer) => fermer());
+}
+
+function creerListeDeroulante(select) {
+  const racine = el("div", "liste-deroulante");
+  const bouton = el("button", "liste-bouton");
+  bouton.type = "button";
+  bouton.id = select.id + "-bouton";
+  bouton.setAttribute("role", "combobox");
+  bouton.setAttribute("aria-haspopup", "listbox");
+  bouton.setAttribute("aria-expanded", "false");
+  const texte = el("span", "liste-texte");
+  bouton.append(texte, creerIcone(["m6 9 6 6 6-6"]));
+
+  const liste = el("ul", "liste-options");
+  liste.id = select.id + "-liste";
+  liste.setAttribute("role", "listbox");
+  liste.hidden = true;
+  bouton.setAttribute("aria-controls", liste.id);
+
+  // le label pointe maintenant vers le bouton visible
+  const label = document.querySelector('label[for="' + select.id + '"]');
+  if (label) label.htmlFor = bouton.id;
+
+  select.classList.add("select-natif");
+  select.tabIndex = -1;
+  select.setAttribute("aria-hidden", "true");
+  select.replaceWith(racine);
+  racine.append(select, bouton, liste);
+
+  let actif = 0;
+  let saisie = "";
+  let minuteur;
+
+  function majTexte() {
+    const option = select.options[select.selectedIndex];
+    texte.textContent = option ? option.textContent : "";
+    bouton.classList.toggle("liste-bouton--actif", select.selectedIndex > 0);
+  }
+
+  function marquerActif(index, defiler) {
+    const items = liste.children;
+    if (!items.length) return;
+    actif = Math.max(0, Math.min(items.length - 1, index));
+    for (const [i, li] of [...items].entries()) {
+      li.classList.toggle("liste-option--actif", i === actif);
+    }
+    bouton.setAttribute("aria-activedescendant", items[actif].id);
+    if (defiler) {
+      const li = items[actif];
+      if (li.offsetTop < liste.scrollTop) liste.scrollTop = li.offsetTop - 6;
+      else if (li.offsetTop + li.offsetHeight > liste.scrollTop + liste.clientHeight) {
+        liste.scrollTop = li.offsetTop + li.offsetHeight - liste.clientHeight + 6;
+      }
+    }
+  }
+
+  function fermer() {
+    if (liste.hidden) return;
+    liste.hidden = true;
+    bouton.setAttribute("aria-expanded", "false");
+    bouton.removeAttribute("aria-activedescendant");
+    listeOuverte = false;
+  }
+
+  function ouvrir() {
+    fermerListes();
+    // les options sont relues à chaque ouverture (les pays arrivent après le fetch)
+    liste.replaceChildren(
+      ...[...select.options].map((option, i) => {
+        const li = el("li", "liste-option", option.textContent);
+        li.id = liste.id + "-" + i;
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", i === select.selectedIndex ? "true" : "false");
+        return li;
+      })
+    );
+    liste.hidden = false;
+    bouton.setAttribute("aria-expanded", "true");
+    listeOuverte = true;
+
+    // placement : sous le bouton, ou au-dessus s'il manque de la place
+    const r = bouton.getBoundingClientRect();
+    liste.style.width = r.width + "px";
+    liste.style.left = r.left + "px";
+    liste.style.maxHeight = "280px";
+    const dessous = window.innerHeight - r.bottom - 12;
+    const dessus = r.top - 12;
+    // on ouvre vers le haut seulement s'il reste moins de 200 px en dessous
+    if (liste.offsetHeight > dessous && dessous < 200 && dessus > dessous) {
+      liste.style.maxHeight = Math.min(280, dessus) + "px";
+      liste.style.top = r.top - liste.offsetHeight - 6 + "px";
+    } else {
+      liste.style.maxHeight = Math.min(280, dessous) + "px";
+      liste.style.top = r.bottom + 6 + "px";
+    }
+    marquerActif(select.selectedIndex, false);
+    const choisi = liste.children[select.selectedIndex];
+    if (choisi) liste.scrollTop = choisi.offsetTop - liste.clientHeight / 2 + choisi.offsetHeight / 2;
+  }
+
+  function choisir(index) {
+    if (index !== select.selectedIndex) {
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    majTexte();
+    fermer();
+    bouton.focus();
+  }
+
+  bouton.addEventListener("click", () => (liste.hidden ? ouvrir() : fermer()));
+
+  liste.addEventListener("click", (e) => {
+    const li = e.target.closest(".liste-option");
+    if (li) choisir([...liste.children].indexOf(li));
+  });
+
+  liste.addEventListener("mousemove", (e) => {
+    const li = e.target.closest(".liste-option");
+    if (li) marquerActif([...liste.children].indexOf(li), false);
+  });
+
+  bouton.addEventListener("keydown", (e) => {
+    const ferme = liste.hidden;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (ferme) ouvrir();
+      else marquerActif(actif + (e.key === "ArrowDown" ? 1 : -1), true);
+    } else if (e.key === "Home" || e.key === "End") {
+      if (!ferme) {
+        e.preventDefault();
+        marquerActif(e.key === "Home" ? 0 : liste.children.length - 1, true);
+      }
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (ferme) ouvrir();
+      else choisir(actif);
+    } else if (e.key === "Escape") {
+      if (!ferme) {
+        e.preventDefault();
+        e.stopPropagation();
+        fermer();
+      }
+    } else if (e.key === "Tab") {
+      fermer();
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // taper une lettre : saute à la première option qui commence par elle
+      if (ferme) ouvrir();
+      clearTimeout(minuteur);
+      saisie += normaliser(e.key);
+      minuteur = setTimeout(() => (saisie = ""), 600);
+      const options = [...select.options];
+      const depart = saisie.length === 1 ? actif + 1 : actif;
+      const trouve = [...options.slice(depart), ...options.slice(0, depart)].find((o) =>
+        normaliser(o.textContent).startsWith(saisie)
+      );
+      if (trouve) marquerActif(options.indexOf(trouve), true);
+    }
+  });
+
+  fermeursListes.add(fermer);
+  select.addEventListener("change", majTexte);
+  majTexte();
+  return majTexte;
+}
+
 if (formulaireFiltres) {
   boutonFiltres.addEventListener("click", () => {
     if (document.getElementById("f-pays").options.length === 1 && tousLesJoueurs.length) remplirPays();
@@ -448,6 +647,25 @@ if (formulaireFiltres) {
     if (e.target === fenetreFiltres) fenetreFiltres.close();
   });
   formulaireFiltres.addEventListener("submit", (e) => e.preventDefault());
+
+  // listes déroulantes personnalisées
+  const majListes = [...formulaireFiltres.querySelectorAll("select")].map(creerListeDeroulante);
+  formulaireFiltres.addEventListener("reset", () => setTimeout(() => majListes.forEach((m) => m()), 0));
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".liste-deroulante, .liste-options")) fermerListes();
+  });
+  window.addEventListener("resize", fermerListes);
+  window.addEventListener(
+    "scroll",
+    (e) => {
+      if (!(e.target.closest && e.target.closest(".liste-options"))) fermerListes();
+    },
+    true
+  );
+  fenetreFiltres.addEventListener("cancel", (e) => {
+    if (listeOuverte) e.preventDefault(); // Échap ferme d'abord la liste, pas la fenêtre
+  });
+  fenetreFiltres.addEventListener("close", fermerListes);
 
   formulaireFiltres.addEventListener("change", (e) => {
     filtres[e.target.name] = e.target.value;

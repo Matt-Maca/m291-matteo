@@ -628,16 +628,6 @@ ol {
   margin-top: var(--space-4);
 }
 
-/* Bureau : l'appli reste une colonne "téléphone" centrée */
-@media (min-width: 768px) {
-  html {
-    background: #05080a;
-  }
-  body {
-    border-inline: 1px solid var(--color-border);
-  }
-}
-
 /* Bouton "Ajouter" à côté de la recherche */
 .recherche {
   display: flex;
@@ -938,13 +928,6 @@ ol {
   animation: pulse 0.8s ease alternate infinite;
 }
 
-/* Accessibilité : à garder à la FIN du fichier */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-}
 /* Bouton "Ajouter" dans l'en-tête de la page favoris */
 .entete .btn-ajouter {
   margin-left: auto;
@@ -1025,4 +1008,552 @@ ol {
 
 .actions-filtres {
   margin-top: var(--space-4);
+}
+
+/* =========================================================
+   Version site web (ordinateur)
+   Téléphone : rien ne change. À partir de 768 px, l'appli devient
+   un site : barre de navigation en haut, contenu large, pied de page.
+   - ≥ 768 px  : barre du haut, bandeau, liste en grille
+   - ≥ 1000 px : filtres affichés à gauche de la liste, profil sur 2 colonnes
+   ========================================================= */
+
+/* Éléments créés ou ajoutés pour la version PC : invisibles sur téléphone */
+.onglets a.marque,
+.bandeau {
+  display: none;
+}
+
+.profil-col {
+  display: contents;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --site: 1344px;
+    --barre: 72px;
+  }
+
+  html {
+    background: var(--color-bg);
+    scroll-padding-top: var(--barre);
+  }
+
+  /* Plus de colonne "téléphone" : le site prend toute la largeur */
+  body,
+  body.avec-onglets {
+    max-width: none;
+    margin: 0;
+    padding: var(--barre) 0 0;
+  }
+
+  /* Contenu centré, largeur de site */
+  .entete,
+  .recherche,
+  .ecran,
+  .pied {
+    width: 100%;
+    max-width: var(--site);
+    margin-inline: auto;
+    padding-inline: var(--space-5);
+  }
+
+  .entete {
+    padding-top: 40px;
+  }
+
+  .recherche {
+    padding-top: var(--space-4);
+  }
+
+  .recherche input {
+    padding-block: 16px;
+  }
+
+  .btn-filtre {
+    padding-inline: var(--space-4);
+  }
+
+  .ecran {
+    padding-block: var(--space-4) var(--space-5);
+  }
+
+  .logo,
+  .titre-page {
+    font-size: 2.25rem;
+  }
+
+  #etat {
+    margin-bottom: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* ----- Barre de navigation en haut ----- */
+  .onglets {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    width: 100%;
+    max-width: none;
+    height: var(--barre);
+    transform: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0 max(var(--space-5), calc((100% - var(--site)) / 2 + var(--space-5)));
+    background: rgba(11, 16, 19, 0.92);
+    backdrop-filter: blur(10px);
+    border-top: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .onglets a {
+    flex-direction: row;
+    gap: var(--space-2);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: var(--text-md);
+  }
+
+  .onglets a[aria-current="page"] {
+    background: rgba(212, 236, 60, 0.1);
+  }
+
+  /* Logo à gauche de la barre */
+  .onglets a.marque {
+    display: flex;
+    gap: 12px;
+    margin-right: auto;
+    padding: 0;
+    color: var(--color-text);
+  }
+
+  .marque-texte {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .marque-texte span {
+    color: var(--color-primary);
+  }
+
+  /* Le logo est déjà dans la barre : on garde le h1 pour les lecteurs d'écran seulement */
+  body[data-page="accueil"] .entete {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  /* ----- Bandeau d'accueil ----- */
+  .bandeau {
+    display: block;
+    padding: 56px max(var(--space-5), calc((100% - var(--site)) / 2 + var(--space-5))) 48px;
+    background: var(--color-surface-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .bandeau-titre {
+    font-family: var(--font-display);
+    font-size: 3.25rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .bandeau-texte {
+    max-width: 52ch;
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+
+  /* ----- Accueil et favoris : liste en grille de cartes ----- */
+  .classement {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .classement .ligne {
+    position: relative;
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .rang {
+    width: 28px;
+  }
+
+  /* Toute la carte est cliquable, sauf le cœur */
+  .classement .lien::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .classement .favori {
+    position: relative;
+    z-index: 1;
+  }
+
+  .classement .lien:focus-visible {
+    outline: none;
+  }
+
+  .classement .ligne:has(.lien:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .classement .squelette {
+    height: 5.5rem;
+    margin: 0;
+  }
+
+  /* ----- Pied de page ----- */
+  .pied {
+    margin-top: var(--space-5);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    text-align: left;
+  }
+
+  /* ----- Profil ----- */
+  .profil {
+    max-width: 720px;
+  }
+
+  .identite {
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .avatar--grand {
+    width: 72px;
+    height: 72px;
+    font-size: 1.5rem;
+  }
+
+  .identite h1 {
+    font-size: 2.25rem;
+  }
+
+  .hero {
+    padding: var(--space-4) var(--space-4) 26px;
+  }
+
+  .hero-score {
+    font-size: 3.5rem;
+  }
+
+  .hero-titre {
+    font-size: 1.5rem;
+  }
+
+  .stat-valeur strong {
+    font-size: 1.75rem;
+  }
+
+  .stat-valeur--texte strong {
+    font-size: var(--text-lg);
+  }
+
+  .trophees {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  .match-ligne {
+    padding-block: var(--space-3);
+  }
+
+  /* ----- Match ----- */
+  body[data-page="match"] #contenu {
+    max-width: 760px;
+  }
+
+  .sets {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+
+  /* ----- Fenêtre des filtres (tablette) ----- */
+  .fenetre {
+    width: min(92vw, 460px);
+    padding: var(--space-4);
+  }
+}
+
+@media (min-width: 1000px) {
+  /* ----- Accueil : filtres à gauche, résultats à droite ----- */
+  body[data-page="accueil"] {
+    display: grid;
+    grid-template-columns: minmax(var(--space-5), 1fr) 280px minmax(0, 1000px) minmax(var(--space-5), 1fr);
+    /* la 3e ligne (liste) absorbe la hauteur du panneau de filtres : la recherche ne bouge plus */
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  body[data-page="accueil"] > .bandeau {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  body[data-page="accueil"] .recherche {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: start;
+    max-width: none;
+    margin: 0;
+    padding: var(--space-5) 0 0;
+  }
+
+  body[data-page="accueil"] .ecran {
+    grid-column: 3;
+    grid-row: 3;
+    max-width: none;
+    margin: 0;
+    padding-inline: 0;
+  }
+
+  body[data-page="accueil"] .pied {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    max-width: none;
+    padding-inline: max(var(--space-5), calc((100% - var(--site)) / 2 + var(--space-5)));
+  }
+
+  /* La fenêtre des filtres devient un panneau toujours visible */
+  #fenetre-filtres {
+    display: block;
+    position: sticky;
+    top: calc(var(--barre) + var(--space-4));
+    left: auto;
+    right: auto;
+    grid-column: 2;
+    grid-row: 2 / 4;
+    align-self: start;
+    width: auto;
+    height: fit-content;
+    max-height: calc(100dvh - var(--barre) - 48px);
+    margin: var(--space-5) var(--space-5) 0 0;
+    padding: 20px;
+    overflow-y: auto;
+    animation: none;
+  }
+
+  #fenetre-filtres label {
+    margin-top: 12px;
+  }
+
+  #fenetre-filtres select {
+    min-height: 44px;
+  }
+
+  #ouvrir-filtres,
+  #fermer-filtres {
+    display: none;
+  }
+
+  #reset-filtres {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  /* ----- Profil : identité à gauche (qui reste visible), détails à droite ----- */
+  .profil {
+    display: grid;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    gap: var(--space-5) 56px;
+    align-items: start;
+    max-width: none;
+  }
+
+  .profil-col {
+    display: block;
+  }
+
+  .profil-col > :first-child {
+    margin-top: 0;
+  }
+
+  /* ----- Match : résumé en haut, sets à gauche, détails à droite ----- */
+  body[data-page="match"] #contenu {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 56px;
+    align-items: start;
+  }
+
+  body[data-page="match"] #contenu > .hero,
+  body[data-page="match"] #contenu > .squelette {
+    grid-column: 1 / -1;
+  }
+
+  body[data-page="match"] #contenu > h2:nth-of-type(1),
+  body[data-page="match"] #contenu > .sets {
+    grid-column: 1;
+  }
+
+  body[data-page="match"] #contenu > h2:nth-of-type(2),
+  body[data-page="match"] #contenu > dl {
+    grid-column: 2;
+  }
+
+  body[data-page="match"] #contenu > h2 {
+    grid-row: 2;
+  }
+
+  body[data-page="match"] #contenu > .sets,
+  body[data-page="match"] #contenu > dl {
+    grid-row: 3;
+  }
+
+  body[data-page="match"] .hero-score {
+    font-size: 4rem;
+  }
+}
+
+/* Colonne de gauche du profil collée sous la barre, si l'écran est assez haut */
+@media (min-width: 1000px) and (min-height: 700px) {
+  .profil-col--gauche {
+    position: sticky;
+    top: calc(var(--barre) + var(--space-4));
+  }
+}
+
+/* Survol des cartes (souris uniquement) */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .classement .ligne:hover {
+    background: #182026;
+    border-color: rgba(212, 236, 60, 0.45);
+  }
+}
+
+/* ---------- Listes déroulantes des filtres (remplacent les <select> natifs) ---------- */
+.liste-deroulante {
+  position: relative;
+}
+
+/* le vrai <select> reste là pour garder la valeur, mais on ne le voit plus */
+.fenetre select.select-natif {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.liste-bouton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px 12px var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#fenetre-filtres .liste-bouton {
+  min-height: 44px;
+}
+
+.liste-bouton .icone {
+  color: var(--color-text-muted);
+  transition: transform 0.2s ease;
+}
+
+.liste-bouton[aria-expanded="true"] .icone {
+  transform: rotate(180deg);
+}
+
+.liste-bouton--actif {
+  border-color: rgba(212, 236, 60, 0.55);
+  color: var(--color-primary);
+}
+
+.liste-bouton[aria-expanded="true"],
+.liste-bouton:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(212, 236, 60, 0.18);
+  outline: none;
+}
+
+.liste-options {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+  animation: fondu 0.12s ease both;
+}
+
+.liste-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.liste-option--actif {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.liste-option[aria-selected="true"] {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.liste-option[aria-selected="true"]::after {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4ec3c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Accessibilité : à garder à la FIN du fichier */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
