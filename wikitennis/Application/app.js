@@ -41,6 +41,24 @@ function sauverFavoris() {
   }
 }
 
+function lirePerso() {
+  try {
+    const liste = JSON.parse(localStorage.getItem("joueursPerso"));
+    return Array.isArray(liste) ? liste : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function sauverPerso(liste) {
+  try {
+    localStorage.setItem("joueursPerso", JSON.stringify(liste));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function basculerFavori(id) {
   if (favoris.has(id)) favoris.delete(id);
   else favoris.add(id);
@@ -158,7 +176,7 @@ function passeFiltres(j) {
   if (filtres.main && (/^gauch/i.test(j.main) ? "gaucher" : "droitier") !== filtres.main) return false;
   if (filtres.pays && j.pays !== filtres.pays) return false;
   if (filtres.surface && j.surface !== filtres.surface) return false;
-  if (filtres.statut && (j.rang > 0 ? "classe" : "legende") !== filtres.statut) return false;
+  if (filtres.statut && (j.perso ? "perso" : j.rang > 0 ? "classe" : "legende") !== filtres.statut) return false;
   if (titresDe(j) < Number(filtres.titres)) return false;
   return true;
 }
@@ -240,6 +258,19 @@ function afficherProfil(joueur) {
   });
   majCta();
   zoneCta.append(cta);
+
+  // un joueur ajouté par la personne peut être supprimé
+  if (joueur.perso) {
+    const supprimer = el("button", "btn-secondaire", "Supprimer ce joueur");
+    supprimer.type = "button";
+    supprimer.addEventListener("click", () => {
+      sauverPerso(lirePerso().filter((j) => j.id !== joueur.id));
+      favoris.delete(joueur.id);
+      sauverFavoris();
+      location.href = "index.html";
+    });
+    zoneCta.append(supprimer);
+  }
 
   const sections = [identite];
 
@@ -393,7 +424,7 @@ fetch("data.json")
     return reponse.json();
   })
   .then((donnees) => {
-    tousLesJoueurs = donnees;
+    tousLesJoueurs = donnees.concat(lirePerso());
     donneesChargees = true;
     // sur ordinateur les filtres sont toujours visibles : on remplit les pays tout de suite
     if (document.getElementById("f-pays")) remplirPays();
@@ -676,5 +707,145 @@ if (formulaireFiltres) {
     Object.assign(filtres, FILTRES_PAR_DEFAUT);
     formulaireFiltres.reset();
     if (tousLesJoueurs.length) afficherListe();
+  });
+}
+
+/* ---------- Formulaire « Ajouter un joueur » (favoris) ---------- */
+
+const fenetreAjout = document.getElementById("fenetre-ajout");
+
+if (fenetreAjout) {
+  const formAjout = document.getElementById("ajout");
+  const zoneErreurs = document.getElementById("erreurs");
+  const REGEX_TEXTE = /^\p{L}[\p{L}' .-]*$/u;
+  const TEINTES = ["bleu", "orange", "violet", "ardoise", "rouge"];
+  const champ = (nom) => formAjout.elements[nom];
+
+  function valider() {
+    const nom = champ("nom").value.trim().replace(/\s+/g, " ");
+    const pays = champ("pays").value.trim().replace(/\s+/g, " ");
+    const age = champ("age").value.trim();
+    const circuit = champ("circuit").value;
+    const main = champ("main").value;
+    const erreurs = [];
+    const ajouter = (nomChamp, message) => erreurs.push({ nomChamp, message });
+
+    if (!tousLesJoueurs.length) {
+      ajouter("nom", "Les joueurs ne sont pas encore chargés. Réessayez dans un instant.");
+    } else if (!nom) {
+      ajouter("nom", "Le nom est obligatoire.");
+    } else if (nom.length < 3 || nom.length > 40) {
+      ajouter("nom", "Le nom doit faire entre 3 et 40 caractères.");
+    } else if (!REGEX_TEXTE.test(nom)) {
+      ajouter("nom", "Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.");
+    } else if (tousLesJoueurs.some((j) => normaliser(j.nom) === normaliser(nom))) {
+      ajouter("nom", nom + " est déjà dans la liste.");
+    }
+
+    if (!pays) ajouter("pays", "La nationalité est obligatoire.");
+    else if (pays.length < 2 || !REGEX_TEXTE.test(pays)) {
+      ajouter("pays", "La nationalité ne peut contenir que des lettres (2 caractères minimum).");
+    }
+
+    if (!age) ajouter("age", "L'âge est obligatoire.");
+    else if (!/^\d+$/.test(age)) ajouter("age", "L'âge doit être un nombre entier.");
+    else if (Number(age) < 14 || Number(age) > 60) ajouter("age", "L'âge doit être compris entre 14 et 60 ans.");
+
+    if (!circuit) ajouter("circuit", "Choisissez un circuit (hommes ou femmes).");
+    if (!main) ajouter("main", "Choisissez la main du joueur ou de la joueuse.");
+
+    return { erreurs, valeurs: { nom, pays, age: Number(age), circuit, main } };
+  }
+
+  function afficherErreurs(erreurs) {
+    for (const nomChamp of ["nom", "pays", "age", "circuit", "main"]) {
+      const invalide = erreurs.some((e) => e.nomChamp === nomChamp);
+      if (invalide) champ(nomChamp).setAttribute("aria-invalid", "true");
+      else champ(nomChamp).removeAttribute("aria-invalid");
+    }
+    if (!erreurs.length) {
+      zoneErreurs.replaceChildren();
+      return;
+    }
+    const liste = el("ul");
+    for (const e of erreurs) liste.append(el("li", "", e.message));
+    zoneErreurs.replaceChildren(liste);
+    // relance la petite secousse même si des erreurs étaient déjà affichées
+    zoneErreurs.style.animation = "none";
+    void zoneErreurs.offsetWidth;
+    zoneErreurs.style.animation = "";
+    champ(erreurs[0].nomChamp).focus();
+  }
+
+  function remplirSuggestionsPays() {
+    const datalist = document.getElementById("liste-pays");
+    if (datalist.children.length || !tousLesJoueurs.length) return;
+    const pays = [...new Set(tousLesJoueurs.map((j) => j.pays))].sort((a, b) => a.localeCompare(b, "fr"));
+    datalist.replaceChildren(...pays.map((p) => {
+      const option = document.createElement("option");
+      option.value = p;
+      return option;
+    }));
+  }
+
+  function creerJoueur(v) {
+    const feminin = v.circuit === "wta";
+    const mots = v.nom.split(" ");
+    const initiales = (mots[0][0] + (mots.length > 1 ? mots[mots.length - 1][0] : mots[0][1] || "")).toUpperCase();
+    const gauche = v.main === "gaucher";
+    return {
+      id: "perso-" + Date.now(),
+      perso: true,
+      nom: v.nom,
+      initiales,
+      teinte: TEINTES[v.nom.length % TEINTES.length],
+      pays: v.pays,
+      rang: 0,
+      feminin,
+      age: v.age,
+      main: gauche ? (feminin ? "Gauchère" : "Gaucher") : feminin ? "Droitière" : "Droitier",
+      resume: v.nom + " a été ajouté" + (feminin ? "e" : "") + " à Tennispedia par vous.",
+      carriere: { titres: "0", finales: "—", meilleurRang: "—" },
+      trophees: [],
+      derniersMatchs: [],
+    };
+  }
+
+  document.getElementById("ouvrir-ajout").addEventListener("click", () => {
+    remplirSuggestionsPays();
+    fenetreAjout.showModal();
+    champ("nom").focus();
+  });
+  document.getElementById("annuler-ajout").addEventListener("click", () => fenetreAjout.close());
+  fenetreAjout.addEventListener("click", (e) => {
+    if (e.target === fenetreAjout) fenetreAjout.close();
+  });
+  fenetreAjout.addEventListener("close", () => {
+    formAjout.reset();
+    afficherErreurs([]);
+  });
+
+  // dès qu'on corrige un champ, son signal d'erreur disparaît
+  formAjout.addEventListener("input", (e) => e.target.removeAttribute("aria-invalid"));
+
+  formAjout.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const { erreurs, valeurs } = valider();
+    afficherErreurs(erreurs);
+    if (erreurs.length) return;
+
+    const joueur = creerJoueur(valeurs);
+    const perso = lirePerso();
+    perso.push(joueur);
+    if (!sauverPerso(perso)) {
+      afficherErreurs([{ nomChamp: "nom", message: "Enregistrement impossible : le stockage du navigateur est indisponible." }]);
+      return;
+    }
+    tousLesJoueurs.push(joueur);
+    favoris.add(joueur.id);
+    sauverFavoris();
+    fenetreAjout.close();
+    afficherListe();
+    zoneEtat.textContent = joueur.nom + " a été ajouté à vos favoris.";
   });
 }

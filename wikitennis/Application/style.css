@@ -1557,3 +1557,28 @@ ol {
     animation: none !important;
   }
 }
+
+/* Formulaire « Ajouter un joueur » */
+#fenetre-ajout {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+#ajout label,
+#ajout #erreurs {
+  font-size: 1rem;
+}
+
+#ajout [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+#erreurs ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.zone-cta .btn-secondaire {
+  width: 100%;
+  margin-top: var(--space-2);
+}

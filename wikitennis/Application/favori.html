@@ -18,10 +18,10 @@
     <header class="entete">
       <span class="point"></span>
       <h1 class="titre-page">Mes favoris</h1>
-    <a class="btn-ajouter" href="index.html">
+    <button class="btn-ajouter" id="ouvrir-ajout" type="button" aria-haspopup="dialog">
         <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
         <span>Ajouter</span>
-      </a>
+      </button>
     </header>
     <main class="ecran">
       <p id="etat" role="status"></p>
@@ -31,6 +31,35 @@
         <a class="lien-retour-vide" href="index.html">Voir les joueurs</a>
       </p>
     </main>
+    <dialog class="fenetre" id="fenetre-ajout" aria-labelledby="titre-ajout">
+      <form id="ajout" novalidate>
+        <h2 class="titre-fenetre" id="titre-ajout">Ajouter un joueur</h2>
+        <label for="a-nom">Nom et prénom</label>
+        <input id="a-nom" name="nom" type="text" maxlength="40" autocomplete="off" />
+        <label for="a-pays">Nationalité</label>
+        <input id="a-pays" name="pays" type="text" list="liste-pays" maxlength="40" autocomplete="off" />
+        <datalist id="liste-pays"></datalist>
+        <label for="a-age">Âge</label>
+        <input id="a-age" name="age" type="text" inputmode="numeric" maxlength="2" autocomplete="off" />
+        <label for="a-circuit">Circuit</label>
+        <select id="a-circuit" name="circuit">
+          <option value="">Choisir…</option>
+          <option value="atp">Hommes (ATP)</option>
+          <option value="wta">Femmes (WTA)</option>
+        </select>
+        <label for="a-main">Main</label>
+        <select id="a-main" name="main">
+          <option value="">Choisir…</option>
+          <option value="droitier">Droitier / Droitière</option>
+          <option value="gaucher">Gaucher / Gauchère</option>
+        </select>
+        <div id="erreurs" role="alert"></div>
+        <div class="actions-fenetre">
+          <button class="btn-secondaire" id="annuler-ajout" type="button">Annuler</button>
+          <button class="cta" type="submit">Ajouter</button>
+        </div>
+      </form>
+    </dialog>
     <footer class="pied"><p>TennisPedia</p></footer>
     <nav class="onglets" id="onglets" aria-label="Navigation principale"></nav>
   </body>
