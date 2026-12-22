@@ -19,22 +19,10 @@ Liens utiles : [design/brief.md](design/brief.md) · [design/maquette-finale.htm
 
 ## 3. Les cinq critères
 
-| Critère | Ma preuve | Où l'ouvrir |
+Critère | Ma preuve | Où l'ouvrir |
 | --- | --- | --- |
-| Lisibilité | **[À COMPLÉTER]** Taille du texte courant relevée dans les outils de développement (F12, onglet Styles, sur un nom de joueur) : ___ px. Texte de la liste limité à une colonne étroite sur téléphone (390 px), donc des lignes courtes. | `index.html`, un nom de joueur |
-| Navigation | Les onglets « Accueil » et « Favoris » sont toujours visibles et l'onglet actif est en jaune-vert. Sur un profil ou un match, un bouton « Retour » (ou « Retour au profil ») ramène en arrière. Le titre de l'onglet du navigateur contient le nom du joueur. | `joueur.html?id=carlos` |
-| Retour visuel | Le cœur change de couleur et se remplit au clic. L'écran montre des cartes grises qui pulsent pendant le chargement. Un message rouge apparaît dans le formulaire quand une saisie est fausse. La fenêtre des filtres s'ouvre en fondu. (Voir les lignes « Il dit » du README.) | `favori.html`, bouton « Ajouter » puis envoi du formulaire vide |
-| Cohérence | Le même bouton principal jaune-vert sert pour « Ajouter aux favoris » (profil) et « Voir les joueurs » / « Ajouter » (fenêtres). La même ligne « avatar, nom, pays, cœur » sert sur l'accueil et sur les favoris. Les titres sont en majuscules dans la même police condensée. | `joueur.html` et `favori.html` |
-| Accessibilité visuelle | Contrastes calculés à partir des couleurs du CSS (**à confirmer dans WebAIM avant le rendu**) : texte blanc sur fond 19,1:1 ; texte gris secondaire sur fond 6,4:1 et sur carte 5,9:1 ; accent jaune-vert sur fond 14,5:1 ; texte foncé sur bouton jaune-vert 14,5:1 ; rouge d'erreur sur carte 5,2:1. L'information ne passe pas par la couleur seule : un match est marqué « V » ou « D » en toutes lettres, un favori porte le texte « Dans mes favoris », et une erreur est écrite. | `joueur.html`, liste des derniers matchs |
-
-## 4. Ce que le test a changé
-
-- **Ce qu'on a observé :** **[À COMPLÉTER]** un fait vu pendant le test croisé, par exemple « Camille a cherché le bouton pour ajouter un favori pendant 20 secondes ». · `TESTS.md`, partie 2
-- **Ce que j'ai changé :** **[À COMPLÉTER]** un seul changement, tiré de ce fait.
-- **Commit :** **[À COMPLÉTER]** adresse du commit sur GitHub (elle finit par `/commit/` et le hash).
-- **Avant / après :** **[À COMPLÉTER]** une phrase ou une capture dans `design/iteration/`.
-
-## 5. Ce qui reste faible
-
-- **Le point le plus faible du site pour la persona :** la lisibilité du texte secondaire. Dans `style.css`, `--text-sm` vaut 13 px (pays, détails) et `--text-xs` vaut 11 px (petits titres de section), sous les 16 px visés.
-- **Ce que je changerais avec une semaine de plus :** passer tout le texte porteur d'information à 16 px au moins, et ajouter le « prochain match » dans `data.json` pour retrouver le bloc de la maquette.
+| Lisibilité | Texte courant et noms des joueurs : 15 px ; pays et détails : 13 px ; titres de section et onglets : 11 px ; libellés des statistiques : 10 px. Sur un écran de 390 px, le texte « À propos » fait environ 40 à 55 caractères par ligne. | `joueur.html?id=belinda` |
+| Navigation | L'accueil et les favoris ont leur onglet actif en jaune-vert. Un profil a un lien « Retour » vers l'accueil, et un match un lien « Retour au profil ». Le titre de l'onglet du navigateur contient le nom du joueur. | `index.html`, puis un joueur et un match |
+| Retour visuel | Le cœur se remplit et devient jaune-vert au clic. Des blocs gris pulsent pendant le chargement. Un formulaire mal rempli affiche des erreurs en rouge. Les boutons s'enfoncent quand on appuie. | `index.html` et `favori.html`, bouton « Ajouter » |
+| Cohérence | Les actions principales utilisent le même bouton jaune-vert. L'accueil et les favoris affichent la même ligne (numéro, initiales, nom, pays, cœur). Les titres de section ont tous le même style. | `index.html`, `favori.html`, `joueur.html` |
+| Accessibilité visuelle | Contrastes calculés depuis le CSS : blanc sur fond 19,1:1 ; gris sur fond 6,4:1 ; gris sur carte 5,9:1 ; jaune-vert sur fond 14,5:1 ; rouge d'erreur sur carte 5,2:1. La couleur n'est pas le seul indice : victoire et défaite sont marquées « V » et « D », le cœur favori est rempli, et les erreurs sont écrites. | `joueur.html`, derniers matchs |

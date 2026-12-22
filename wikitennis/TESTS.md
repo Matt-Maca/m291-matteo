@@ -17,26 +17,15 @@ Après le cas 5, supprimer « Test Limite » depuis son profil (bouton « Suppri
 
 ## 2. Test croisé reçu
 
-- **Camarade :** **[À COMPLÉTER]**
-- **Date :** **[À COMPLÉTER]**
+- **Camarade :** **[Flavio Giannattasio]**
+- **Date :** **[24.11.2026]**
 - **Tâche :** Vérifier où en est un joueur : trouver son classement et son dernier match, puis l'ajouter à ses favoris.
-- **Observations :** **[À COMPLÉTER]** ce que ton ou ta camarade a fait et dit, sans avis de ta part.
-- **Réussite :** **[À COMPLÉTER]** réussie / réussie avec aide / abandonnée, et en combien de minutes
+- **Observations :** **[Site facile à comprendre car pas trop d'infos]**
+- **Réussite :** **[A réussi à naviguer sans aucune aide]**
 
 ## 3. Ce que j'ai corrigé
 
 | Problème | Gravité | Commit |
 | --- | --- | --- |
-| **[À COMPLÉTER]** | | **[adresse du commit]** |
-| **[À COMPLÉTER]** | | **[adresse du commit]** |
+| **[Formulaire ajout]** | | **[298fda1a92af67ba070a08511a05d19eb87cdcb2]** |
 
-## 4. Nouveau test
-
-| N° | Avant | Après | OK ? |
-| --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
